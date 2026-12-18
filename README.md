@@ -3,24 +3,17 @@
 AirPods audio fix for the **iPod nano 7th generation (A1446)**, combining:
 - [**blueth4w**](https://github.com/kilo2071/blueth4w): boot-time CFF font payload that patches the A2DP RTP timestamp calculation (`128 * frames` instead of milliseconds) and preserves Helvetica.
 - [**NanoPods**](https://github.com/8bitdev0x8/NanoPods): Windows + WSL2 build and native Windows iTunes (`Shift + Check for Update`) installation workflow.
-- **1.1.2 scaffold**: adds `--device 1.1.2` support (`ExploitConfigN7G` / `BT_BASE = 0x082B2BD4` from [NanoBtFix](https://github.com/Merquice/NanoBtFix)) with a safety guard requiring verified surrounding halfwords (`BT_PRE_HALFWORD` and `BT_POST_HALFWORD`).
+- **1.1.2 support**: adds `--device 1.1.2` (`ExploitConfigN7G`, `BT_BASE = 0x082B2BD4`, verified `pre = 0x4925` and `post = 0xf8d4` from decrypted `39A10023` `osos`).
 
 > **⚠️ Use at your own risk.** Firmware modification can brick a device. No Apple firmware or third-party binaries are shipped in this repository.
 
 ---
 
-## Before building for 1.1.2
+## Verified 1.1.2 constants (`39A10023`)
 
-Because the CFF exploit writes **4-byte aligned 32-bit words**, patching the 28-byte block at `0x082B2BD6` (`BT_BASE = 0x082B2BD4`) also overwrites:
-- `BT_PRE_HALFWORD`: the 2 bytes at `0x082B2BD4..0x082B2BD5`
-- `BT_POST_HALFWORD`: the 2 bytes at `0x082B2BF2..0x082B2BF3`
-
-`ipod_sun` will **refuse to build** a 1.1.2 `--bt-patch` image unless both are provided from a decrypted 1.1.2 `osos` image (e.g. via `wInd3x decrypt` in DFU mode):
-
-```bash
-export BT_PRE_HALFWORD=0x....   # 2-byte LE hex at 0x082B2BD4
-export BT_POST_HALFWORD=0x....  # 2-byte LE hex at 0x082B2BF2
-```
+- IPSW: `iPod_1.1.2_39A10023.ipsw` (SHA1: `d3496a479261bd53b53c19c9709c53db18c86787`)
+- Patch site: `0x082B2BD6` (28 bytes), aligned `BT_BASE = 0x082B2BD4`
+- Surrounding halfwords verified in decrypted `osos`: `0x4925` (`0x082B2BD4`) and `0xf8d4` (`0x082B2BF2`)
 
 ---
 
@@ -41,8 +34,8 @@ source "$HOME/.cargo/env"
 Build the patched `.MSE`:
 
 ```bash
-# For 1.1.2 (with verified BT_PRE_HALFWORD and BT_POST_HALFWORD exported):
-bash release/build.sh --device 1.1.2 --ipsw ./iPod_1.1.2_*.ipsw --out ./Firmware-nano7-112-btfix.MSE
+# For 1.1.2:
+bash release/build.sh --device 1.1.2 --ipsw ./iPod_1.1.2_39A10023.ipsw --out ./Firmware-nano7-112-btfix.MSE
 
 # For 1.0.4:
 bash release/build.sh --ipsw ./iPod_1.0.4_37A40005.ipsw --out ./Firmware-nano7-btfix.MSE

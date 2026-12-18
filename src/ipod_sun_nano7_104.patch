@@ -45,20 +45,19 @@ index 85d39a1..72d36a4 100644
  }
  
  fn zip_dir<T>(src_dir: &str, target: T) -> zip::result::ZipResult<()>
-@@ -135,6 +143,33 @@ fn main() -> anyhow::Result<()> {
+@@ -135,4 +143,30 @@ fn main() -> anyhow::Result<()> {
 +        (Device::Nano7Refresh, None) if args.bt_patch => {
++            // Verified from decrypted 1.1.2 (39A10023) osos:
++            //   0x082B2BD4: 25 49 (0x4925, ldr r1, [pc, #0x94])
++            //   0x082B2BF2: d4 f8 (0xf8d4, first halfword of ldr.w)
 +            let pre = std::env::var("BT_PRE_HALFWORD")
 +                .ok()
 +                .and_then(|s| u16::from_str_radix(s.trim_start_matches("0x"), 16).ok())
-+                .ok_or_else(|| anyhow!(
-+                    "1.1.2 --bt-patch requires BT_PRE_HALFWORD (2-byte LE hex at 0x082B2BD4)"
-+                ))?;
++                .unwrap_or(0x4925);
 +            let post = std::env::var("BT_POST_HALFWORD")
 +                .ok()
 +                .and_then(|s| u16::from_str_radix(s.trim_start_matches("0x"), 16).ok())
-+                .ok_or_else(|| anyhow!(
-+                    "1.1.2 --bt-patch requires BT_POST_HALFWORD (2-byte LE hex at 0x082B2BF2)"
-+                ))?;
++                .unwrap_or(0xf8d4);
 +            create_cff::<ExploitConfigN7G, _>(&BtPatchPayload::new(0x082b_2bd4, pre, post))?
 +        }
          (Device::Nano7Refresh, None) => {
