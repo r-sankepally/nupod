@@ -42,7 +42,6 @@ fi
 need(){ command -v "$1" >/dev/null || { echo "MISSING: $1  ($2)" >&2; MISS=1; }; }
 MISS=0
 need git "git"; need cargo "rust toolchain (https://rustup.rs)"; need unzip "unzip"
-need fontforge "fontforge (dnf install fontforge / brew install fontforge)"
 need python3 "python3"
 OBJCOPY=$(command -v arm-none-eabi-objcopy || true)
 [[ -z $OBJCOPY ]] && for d in /opt/homebrew/Cellar/arm-none-eabi-binutils/*/bin /usr/bin; do
@@ -84,14 +83,26 @@ cp "$REPO/src/payload_bt_patch.rs" "$TOOL/src/payload/bt_patch.rs"
 # ---- carrier font from YOUR firmware ----
 say "extracting Helvetica from your IPSW and building the CFF carrier"
 "$VENV/bin/python" "$REPO/src/tools/extract_font.py" "$IPSW" "$BUILD/Helvetica.ttf"
-bash "$REPO/src/tools/make_helvetica_carrier.sh" "$BUILD/Helvetica.ttf" "$BUILD/Helvetica_cff.otf"
+PYTHON="$VENV/bin/python" bash "$REPO/src/tools/make_helvetica_carrier.sh" "$BUILD/Helvetica.ttf" "$BUILD/Helvetica_cff.otf"
 
 # ---- firmware input ----
-python3 - "$IPSW" "$TOOL/Firmware-37A40005.MSE" <<'PY'
+if [[ $FW_VER == "1.1.2" ]]; then
+  python3 - "$IPSW" "$TOOL/Firmware-39A10023.MSE" <<'PY'
+import sys, zipfile
+data = bytearray(zipfile.ZipFile(sys.argv[1]).read("Firmware.MSE"))
+pat = b"87402.0\x04"
+idx = data.find(pat)
+assert idx != -1 and data.find(pat, idx + 1) == -1, "rsrc 87402.0\\x04 not found"
+data[idx + 7] = 0x03
+open(sys.argv[2], "wb").write(data)
+PY
+else
+  python3 - "$IPSW" "$TOOL/Firmware-37A40005.MSE" <<'PY'
 import sys, zipfile
 open(sys.argv[2],"wb").write(zipfile.ZipFile(sys.argv[1]).read("Firmware.MSE"))
 PY
-rm -f "$TOOL/Firmware-37A40005-patched.MSE" "$TOOL/Firmware-37A40005-repack.MSE"
+  rm -f "$TOOL/Firmware-37A40005-patched.MSE" "$TOOL/Firmware-37A40005-repack.MSE"
+fi
 
 # ---- build + run ----
 say "building ipod_sun"
@@ -100,9 +111,7 @@ if [[ $FW_VER == "1.1.2" ]]; then
   say "repacking 1.1.2 firmware with the BT fix + Helvetica carrier"
   ( cd "$TOOL" && NANO7_CFF_CARRIER="$BUILD/Helvetica_cff.otf" PYTHON="$VENV/bin/python" \
       ./target/release/ipod_sun --device nano7-refresh --bt-patch )
-  REPACK_OUT=$(ls -t "$TOOL"/*repack*.MSE "$TOOL"/*.MSE 2>/dev/null | head -n 1 || true)
-  [[ -n $REPACK_OUT && -f $REPACK_OUT ]] || { echo "repacked MSE not found in $TOOL" >&2; exit 1; }
-  cp "$REPACK_OUT" "$OUT"
+  cp "$TOOL/iPod_1.1.2_39A10023_2012/Firmware.MSE" "$OUT"
 else
   say "repacking firmware with the BT fix + Helvetica carrier"
   ( cd "$TOOL" && NANO7_CFF_CARRIER="$BUILD/Helvetica_cff.otf" PYTHON="$VENV/bin/python" \

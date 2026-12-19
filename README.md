@@ -52,13 +52,14 @@ bash release/build.sh --ipsw ./iPod_1.0.4_37A40005.ipsw --out ./Firmware-nano7-b
 2. Package the repacked `.MSE` into an `.ipsw`:
    ```powershell
    .\scripts\Build-NanoIPSW.ps1 `
-     -OriginalIPSW 'C:\nupod\iPod_1.1.2.ipsw' `
+     -OriginalIPSW 'C:\nupod\iPod_1.1.2_39A10023.ipsw' `
      -PatchedMSE 'C:\nupod\Firmware-nano7-112-btfix.MSE' `
-     -OutputIPSW 'C:\nupod\iPod_1.1.2-btfix.ipsw' `
-     -ExpectedSHA1 'skip'
+     -OutputIPSW 'C:\nupod\iPod_1.1.2_39A10023-btfix.ipsw' `
+     -ExpectedSHA1 'd3496a479261bd53b53c19c9709c53db18c86787'
    ```
-   *(For 1.0.4, omit `-ExpectedSHA1 'skip'` to enforce the pinned 1.0.4 SHA1 check.)*
+   *(For 1.0.4, omit `-ExpectedSHA1` to enforce the pinned 1.0.4 SHA1 check.)*
 3. In iTunes, select the nano → **Summary** → hold **Shift** and click **Check for Update** → choose the packaged `.ipsw`.
+4. After reboot, view any screen with a space in its subtitle/text (e.g. **Settings → About** or **Albums**) if needed, disable Bluetooth on nearby devices that may steal the AirPods connection, and test playback.
 
 *(Alternatively, on Linux with DFU mode, use `sudo release/install.sh --backup` and `sudo release/install.sh --mse`.)*
 
