@@ -48,6 +48,37 @@ bash release/build.sh --device 1.1.2 --ipsw ./iPod_1.1.2_39A10023.ipsw --out ./F
 bash release/build.sh --ipsw ./iPod_1.0.4_37A40005.ipsw --out ./Firmware-nano7-btfix.MSE
 ```
 
+### Build & package on macOS (Apple Silicon)
+
+1. **Install prerequisites**:
+   - Xcode Command Line Tools (`xcode-select --install`) for `git`, `unzip`, and `python3`
+   - Rust (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh` — `build.sh` adds `thumbv6m-none-eabi`)
+   - Arm GNU Toolchain (`brew install arm-none-eabi-gcc arm-none-eabi-binutils`, or extract Arm's `arm-gnu-toolchain-*-darwin-arm64-arm-none-eabi.tar.xz` and add its `bin/` to `PATH`)
+   - `fontforge` is optional: `release/build.sh` automatically falls back to `fontTools` ([`src/tools/ttf_to_cff.py`](src/tools/ttf_to_cff.py)) when `fontforge` is unavailable (e.g. Apple Silicon without Rosetta 2).
+
+2. **Build the patched `.MSE`**:
+   ```bash
+   bash release/build.sh --device 1.1.2 --ipsw "./1.1.2 firmware/iPod_1.1.2_39A10023.ipsw" --out ./Firmware-nano7-112-btfix.MSE
+   ```
+
+3. **Package the custom `.ipsw` on macOS** (preserving `manifest.plist` and `N31.bootloader.rb3` from the stock IPSW):
+   ```bash
+   python3 - << 'PY'
+   import hashlib, zipfile
+   orig_ipsw = "./1.1.2 firmware/iPod_1.1.2_39A10023.ipsw"
+   out_mse   = "./Firmware-nano7-112-btfix.MSE"
+   out_ipsw  = "./iPod_1.1.2_39A10023-btfix.ipsw"
+   mse_bytes = open(out_mse, "rb").read()
+   with zipfile.ZipFile(orig_ipsw, "r") as zin, zipfile.ZipFile(out_ipsw, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+       for info in zin.infolist():
+           zout.writestr("Firmware.MSE" if info.filename == "Firmware.MSE" else info,
+                         mse_bytes if info.filename == "Firmware.MSE" else zin.read(info.filename))
+   print("Wrote", out_ipsw, "Firmware.MSE SHA256:", hashlib.sha256(mse_bytes).hexdigest())
+   PY
+   ```
+
+   *(Note: if you ever build `libusb` + `wInd3x` from source on macOS 26 SDK to decrypt `osos` in DFU mode, configure `libusb` with `ac_cv_func_pipe2=no` to avoid a weak-symbol `pipe2` crash, and `SIGSTOP`/`SIGCONT` `MobileDeviceUpdater`, `AMPDevicesAgent`, and `AMPDeviceDiscoveryAgent` around DFU.)*
+
 ---
 
 ## Flash on Windows (iTunes `Shift + Check for Update`)
