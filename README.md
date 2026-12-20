@@ -81,6 +81,14 @@ bash release/build.sh --ipsw ./iPod_1.0.4_37A40005.ipsw --out ./Firmware-nano7-b
 
 ---
 
+## Flash on macOS (Finder)
+
+1. Plug the nano into your Mac and select it in **Finder**.
+2. Hold **Option** (or **Shift**) and click **Check for Update**, then select `iPod_1.1.2_39A10023-btfix.ipsw`.
+3. After reboot, view any screen with a space in its subtitle/text (e.g. **Settings → About** or **Albums**) if needed, disable Bluetooth on nearby devices that may steal the AirPods connection, and swipe up on the AirPods Pro 2 stem to raise the volume before testing playback.
+
+---
+
 ## Flash on Windows (iTunes `Shift + Check for Update`)
 
 1. Back up exposed storage first (in Administrator PowerShell):
