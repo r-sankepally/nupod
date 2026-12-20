@@ -9,6 +9,13 @@ AirPods audio fix for the **iPod nano 7th generation (A1446)**, combining:
 
 ---
 
+## Tested setup
+
+- **Device**: iPod nano 7th generation (**2015** refresh) on firmware **1.1.2 (`39A10023`)**
+- **Headphones**: **AirPods Pro 2**
+
+---
+
 ## Verified 1.1.2 constants (`39A10023`)
 
 - IPSW: `iPod_1.1.2_39A10023.ipsw` (SHA1: `d3496a479261bd53b53c19c9709c53db18c86787`)
@@ -60,6 +67,7 @@ bash release/build.sh --ipsw ./iPod_1.0.4_37A40005.ipsw --out ./Firmware-nano7-b
    *(For 1.0.4, omit `-ExpectedSHA1` to enforce the pinned 1.0.4 SHA1 check.)*
 3. In iTunes, select the nano → **Summary** → hold **Shift** and click **Check for Update** → choose the packaged `.ipsw`.
 4. After reboot, view any screen with a space in its subtitle/text (e.g. **Settings → About** or **Albums**) if needed, disable Bluetooth on nearby devices that may steal the AirPods connection, and test playback.
+5. **Check the AirPods Pro 2 stem volume**: swipe up on the AirPods Pro 2 stem to raise the volume after patching. Sometimes the AirPods volume defaults to very low (nearly inaudible), which can make it look like the patch failed when audio is actually playing.
 
 *(Alternatively, on Linux with DFU mode, use `sudo release/install.sh --backup` and `sudo release/install.sh --mse`.)*
 
